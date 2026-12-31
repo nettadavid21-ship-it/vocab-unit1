@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>תרגול אוצר מילים – UNIT CHECK</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Heebo (Hebrew) & Inter (English) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Inter:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6fa;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .en-text {
+      font-family: 'Inter', 'Heebo', sans-serif;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- Main App Container -->
+  <main class="w-full max-w-xl bg-white rounded-3xl card-shadow border border-slate-100 overflow-hidden">
+
+    <!-- ==================== 1. START SCREEN ==================== -->
+    <section id="start-screen" class="p-6 sm:p-10 text-center animate-fade-in">
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 text-indigo-600 mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+        תרגול אוצר מילים
+      </h1>
+      <p class="en-text text-sm font-semibold tracking-wider text-indigo-600 uppercase mb-4">
+        UNIT CHECK
+      </p>
+      <p class="text-slate-600 text-base sm:text-lg mb-8 leading-relaxed max-w-md mx-auto">
+        משחק אינטראקטיבי עם <span id="total-words-count" class="font-bold text-slate-800">86</span> מילים לתרגול בשלושה סוגי משימות: שאלה אמריקאית, השלמת משפט ותרגום מילה.
+      </p>
+
+      <!-- Round Length Selector -->
+      <div class="mb-8">
+        <p class="text-sm font-semibold text-slate-500 mb-3">בחרו כמה שאלות לתרגל בסבב:</p>
+        <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto" id="length-selector">
+          <button type="button" data-length="10" class="length-btn py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-lg transition hover:border-indigo-300">
+            10
+          </button>
+          <button type="button" data-length="15" class="length-btn py-3 px-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold text-lg transition">
+            15
+          </button>
+          <button type="button" data-length="20" class="length-btn py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-lg transition hover:border-indigo-300">
+            20
+          </button>
+        </div>
+      </div>
+
+      <!-- Task Types Preview Pills -->
+      <div class="flex flex-wrap justify-center gap-2 mb-8">
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium">✓ שאלה אמריקאית</span>
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium">✓ השלמת משפט</span>
+        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs sm:text-sm font-medium">✓ תרגום מילה</span>
+      </div>
+
+      <button id="start-btn" type="button" class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-lg shadow-lg shadow-indigo-200 transition">
+        בואו נתחיל! 🚀
+      </button>
+    </section>
+
+    <!-- ==================== 2. GAME SCREEN ==================== -->
+    <section id="game-screen" class="hidden flex flex-col">
+      <!-- Top Bar: Progress & Score -->
+      <div class="px-6 pt-5 pb-4 bg-slate-50/70 border-b border-slate-100">
+        <div class="flex items-center justify-between text-sm font-semibold mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="question-counter" class="text-slate-600">שאלה 1 מתוך 15</span>
+            <span id="task-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">
+              שאלה אמריקאית
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="score-counter" class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+              ניקוד: 0
+            </span>
+            <button id="quit-btn" type="button" title="חזרה להתחלה" class="text-slate-400 hover:text-slate-700 transition p-1">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Question Body -->
+      <div class="p-6 sm:p-8 flex-1 animate-fade-in" id="question-container">
+        <!-- Prompt Area -->
+        <div class="text-center mb-6">
+          <p id="instruction-text" class="text-slate-500 text-sm sm:text-base font-medium mb-3">
+            בחרו את התרגום הנכון למילה:
+          </p>
+
+          <div class="flex items-center justify-center gap-3 flex-wrap">
+            <h2 id="prompt-text" class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-snug">
+              <!-- Dynamic Prompt -->
+            </h2>
+            <button id="speak-btn" type="button" class="hidden inline-flex items-center justify-center w-11 h-11 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100 active:scale-95 transition shrink-0" title="השמע באנגלית" aria-label="השמע באנגלית">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Optional Sentence Translation Hint -->
+          <div id="sentence-hint-area" class="hidden mt-4">
+            <button id="toggle-sentence-hint-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 underline underline-offset-4 transition">
+              צריך/ה עזרה? הצג תרגום של המשפט
+            </button>
+            <p id="sentence-hint-text" class="hidden mt-2 text-sm text-slate-600 bg-slate-50 py-2 px-4 rounded-xl inline-block border border-slate-200"></p>
+          </div>
+        </div>
+
+        <!-- Multiple Choice & Fill in the Blank Options -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Word Translation Typing Input Area -->
+        <div id="typing-area" class="hidden max-w-md mx-auto">
+          <div class="relative mb-3">
+            <input
+              id="translation-input"
+              type="text"
+              dir="ltr"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="הקלידו את המילה באנגלית..."
+              class="en-text w-full text-center text-xl font-semibold py-4 px-5 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none focus:ring-4 focus:ring-indigo-100 transition bg-slate-50 focus:bg-white text-slate-900 placeholder:text-slate-400 placeholder:text-base placeholder:font-normal"
+            />
+          </div>
+
+          <!-- Typing Helper Buttons -->
+          <div class="flex items-center justify-between text-xs sm:text-sm mb-4 px-1">
+            <button id="type-hint-btn" type="button" class="text-indigo-600 hover:text-indigo-800 font-semibold transition">
+              💡 רמז (אות ראשונה)
+            </button>
+            <span id="type-hint-display" class="en-text text-slate-500 font-semibold"></span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3">
+            <button id="check-typing-btn" type="button" class="col-span-2 py-3.5 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-md shadow-indigo-100 transition">
+              בדיקה
+            </button>
+            <button id="dont-know-btn" type="button" class="py-3.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+              לא יודע/ת
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="feedback-box" class="hidden mt-6 p-4 rounded-2xl border-2 text-center animate-fade-in">
+          <p id="feedback-title" class="font-bold text-lg mb-1"></p>
+          <p id="feedback-detail" class="text-sm sm:text-base"></p>
+        </div>
+
+        <!-- Next Button -->
+        <button id="next-btn" type="button" class="hidden w-full mt-5 py-4 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-lg transition active:scale-[0.99]">
+          לשאלה הבאה ←
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SUMMARY SCREEN ==================== -->
+    <section id="summary-screen" class="hidden p-6 sm:p-10 text-center animate-fade-in">
+      <div id="summary-emoji" class="text-5xl mb-3">🎉</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+        כל הכבוד! סיימתם את הסבב
+      </h2>
+      <p id="summary-subtitle" class="text-slate-600 mb-6"></p>
+
+      <!-- Score Card -->
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-3xl p-6 mb-6 inline-block w-full max-w-xs">
+        <div class="text-sm font-semibold text-indigo-600 mb-1">הציון שלך</div>
+        <div id="final-score" class="text-5xl font-extrabold text-slate-900 mb-1">12 / 15</div>
+        <div id="final-percent" class="text-sm font-bold text-indigo-700">80% הצלחה</div>
+      </div>
+
+      <!-- Missed Words Review List -->
+      <div id="missed-section" class="hidden text-right mb-8">
+        <h3 class="text-base font-bold text-slate-800 mb-3 flex items-center gap-2">
+          <span>📝</span> מילים שכדאי לחזור עליהן:
+        </h3>
+        <div id="missed-list" class="space-y-2 max-h-56 overflow-y-auto pl-1"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-col gap-3">
+        <button id="practice-missed-btn" type="button" class="hidden w-full py-4 px-6 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-lg shadow-lg shadow-amber-200 transition">
+          תרגול רק של המילים שטעיתי בהן
+        </button>
+        <button id="play-again-btn" type="button" class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-lg shadow-lg shadow-indigo-200 transition">
+          משחק חדש 🔄
+        </button>
+        <button id="back-home-btn" type="button" class="w-full py-3 px-6 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-base transition">
+          חזרה למסך הראשי
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-5 text-xs text-slate-400 text-center">
+    תרגול אוצר מילים אינטראקטיבי • UNIT CHECK
+  </footer>
+
+  <script>
+    // Full UNIT CHECK vocabulary pool with Hebrew translations and simple fill-in-the-blank sentences
+    const VOCABULARY = [
+      { en: "a hundred", he: "מאה", sentence: "There are ___ cents in a dollar.", hintHe: "יש מאה סנט בדולר." },
+      { en: "a lot of", he: "הרבה", sentence: "I have ___ homework today.", hintHe: "יש לי הרבה שיעורי בית היום." },
+      { en: "about", he: "על / בערך", sentence: "This book is ___ a happy dog.", hintHe: "הספר הזה הוא על כלב שמח." },
+      { en: "age", he: "גיל", sentence: "My little sister is six years old. What is your ___?", hintHe: "אחותי הקטנה בת שש. מה הגיל שלך?" },
+      { en: "also", he: "גם", sentence: "I like apples and I ___ like bananas.", hintHe: "אני אוהב/ת תפוחים ואני גם אוהב/ת בננות." },
+      { en: "April", he: "אפריל", sentence: "The month after March is ___.", hintHe: "החודש שאחרי מרץ הוא אפריל." },
+      { en: "August", he: "אוגוסט", sentence: "It is very hot in Israel in ___.", hintHe: "חם מאוד בישראל בחודש אוגוסט." },
+      { en: "bathroom", he: "חדר אמבטיה", sentence: "I wash my face in the ___.", hintHe: "אני שוטף/ת את הפנים בחדר האמבטיה." },
+      { en: "building", he: "בניין", sentence: "We live in a very tall ___.", hintHe: "אנחנו גרים בבניין גבוה מאוד." },
+      { en: "candy", he: "ממתק", sentence: "Too much ___ is not good for your teeth.", hintHe: "יותר מדי ממתקים זה לא טוב לשיניים." },
+      { en: "card", he: "כרטיס / ברכה", sentence: "I made a birthday ___ for my mom.", hintHe: "הכנתי כרטיס ברכה ליום ההולדת של אמא." },
+      { en: "classroom", he: "כיתה", sentence: "The teacher and students are in the ___.", hintHe: "המורה והתלמידים נמצאים בכיתה." },
+      { en: "date", he: "תאריך", sentence: "What is the ___ today?", hintHe: "מה התאריך היום?" },
+      { en: "December", he: "דצמבר", sentence: "___ is the last month of the year.", hintHe: "דצמבר הוא החודש האחרון בשנה." },
+      { en: "dining room", he: "חדר אוכל", sentence: "We eat dinner together in the ___.", hintHe: "אנחנו אוכלים ארוחת ערב יחד בחדר האוכל." },
+      { en: "do", he: "לעשות", sentence: "I ___ my homework after school.", hintHe: "אני עושה את שיעורי הבית אחרי בית הספר." },
+      { en: "eighteen", he: "18", sentence: "Ten plus eight is ___.", hintHe: "עשר ועוד שמונה זה 18." },
+      { en: "eighty", he: "80", sentence: "My grandfather is ___ years old.", hintHe: "סבא שלי בן 80." },
+      { en: "end", he: "סוף", sentence: "The hero wins at the ___ of the movie.", hintHe: "הגיבור מנצח בסוף הסרט." },
+      { en: "every", he: "כל", sentence: "I brush my teeth ___ morning.", hintHe: "אני מצחצח/ת שיניים כל בוקר." },
+      { en: "everyone", he: "כולם", sentence: "___ in my class likes recess.", hintHe: "כולם בכיתה שלי אוהבים הפסקה." },
+      { en: "far", he: "רחוק", sentence: "The moon is very ___ from Earth.", hintHe: "הירח רחוק מאוד מכדור הארץ." },
+      { en: "February", he: "פברואר", sentence: "___ is the shortest month of the year.", hintHe: "פברואר הוא החודש הקצר ביותר בשנה." },
+      { en: "fifteen", he: "15", sentence: "Ten plus five is ___.", hintHe: "עשר ועוד חמש זה 15." },
+      { en: "fifty", he: "50", sentence: "Half of one hundred is ___.", hintHe: "חצי ממאה זה 50." },
+      { en: "flat", he: "דירה / שטוח", sentence: "They live in a nice ___ in Tel Aviv.", hintHe: "הם גרים בדירה נחמדה בתל אביב." },
+      { en: "flour", he: "קמח", sentence: "We need ___ to bake a cake.", hintHe: "אנחנו צריכים קמח כדי לאפות עוגה." },
+      { en: "flower", he: "פרח", sentence: "Look at the pretty red ___ in the garden.", hintHe: "תראו את הפרח האדום והיפה בגינה." },
+      { en: "for", he: "עבור / בשביל", sentence: "This present is ___ you!", hintHe: "המתנה הזאת היא בשבילך!" },
+      { en: "forty", he: "40", sentence: "Twenty plus twenty is ___.", hintHe: "עשרים ועוד עשרים זה 40." },
+      { en: "fourteen", he: "14", sentence: "Seven plus seven is ___.", hintHe: "שבע ועוד שבע זה 14." },
+      { en: "give", he: "לתת", sentence: "Please ___ me the blue pencil.", hintHe: "בבקשה תן/תני לי את העיפרון הכחול." },
+      { en: "goal", he: "מטרה / שער", sentence: "Danny kicked the ball and scored a ___!", hintHe: "דני בעט בכדור והבקיע שער!" },
+      { en: "guitar", he: "גיטרה", sentence: "My brother plays the ___ very well.", hintHe: "אחי מנגן בגיטרה טוב מאוד." },
+      { en: "hear", he: "לשמוע", sentence: "I can ___ the birds singing outside.", hintHe: "אני יכול/ה לשמוע את הציפורים שרות בחוץ." },
+      { en: "her", he: "שלה", sentence: "Noa loves ___ new dog.", hintHe: "נועה אוהבת את הכלב החדש שלה." },
+      { en: "hobby", he: "תחביב", sentence: "Painting is my favorite ___.", hintHe: "ציור הוא התחביב האהוב עליי." },
+      { en: "I'm sorry.", he: "אני מצטער/ת", sentence: "___ I am late to class.", hintHe: "אני מצטער/ת שאני מאחר/ת לשיעור." },
+      { en: "Israel", he: "ישראל", sentence: "Jerusalem and Haifa are cities in ___.", hintHe: "ירושלים וחיפה הן ערים בישראל." },
+      { en: "January", he: "ינואר", sentence: "___ is the first month of the year.", hintHe: "ינואר הוא החודש הראשון בשנה." },
+      { en: "July", he: "יולי", sentence: "Summer vacation starts in ___.", hintHe: "החופש הגדול מתחיל בחודש יולי." },
+      { en: "June", he: "יוני", sentence: "School ends at the end of ___.", hintHe: "בית הספר מסתיים בסוף חודש יוני." },
+      { en: "kick", he: "לבעוט", sentence: "In soccer, you ___ the ball with your foot.", hintHe: "בכדורגל בועטים בכדור עם הרגל." },
+      { en: "like", he: "לאהוב / כמו", sentence: "I ___ eating ice cream in the summer.", hintHe: "אני אוהב/ת לאכול גלידה בקיץ." },
+      { en: "March", he: "מרץ", sentence: "The month between February and April is ___.", hintHe: "החודש שבין פברואר לאפריל הוא מרץ." },
+      { en: "market", he: "שוק", sentence: "We buy fresh fruit at the ___.", hintHe: "אנחנו קונים פירות טריים בשוק." },
+      { en: "May", he: "מאי", sentence: "___ comes right before June.", hintHe: "מאי מגיע בדיוק לפני יוני." },
+      { en: "month", he: "חודש", sentence: "April is my favorite ___ of the year.", hintHe: "אפריל הוא החודש האהוב עליי בשנה." },
+      { en: "nineteen", he: "19", sentence: "Ten plus nine is ___.", hintHe: "עשר ועוד תשע זה 19." },
+      { en: "ninety", he: "90", sentence: "Ten less than a hundred is ___.", hintHe: "עשר פחות ממאה זה 90." },
+      { en: "November", he: "נובמבר", sentence: "___ comes after October.", hintHe: "נובמבר מגיע אחרי אוקטובר." },
+      { en: "October", he: "אוקטובר", sentence: "The autumn leaves fall in ___.", hintHe: "עלי הסתיו נושרים באוקטובר." },
+      { en: "other", he: "אחר", sentence: "I don't want this shirt, I want the ___ one.", hintHe: "אני לא רוצה את החולצה הזאת, אני רוצה את האחרת." },
+      { en: "outside", he: "בחוץ", sentence: "It is sunny, let's play ___!", hintHe: "יש שמש בחוץ, בואו נשחק בחוץ!" },
+      { en: "piano", he: "פסנתר", sentence: "She plays the ___ every day.", hintHe: "היא מנגנת בפסנתר כל יום." },
+      { en: "play", he: "לשחק / לנגן", sentence: "We love to ___ basketball after school.", hintHe: "אנחנו אוהבים לשחק כדורסל אחרי בית הספר." },
+      { en: "present", he: "מתנה", sentence: "I bought a ___ for my friend's birthday.", hintHe: "קניתי מתנה ליום ההולדת של חבר/ה שלי." },
+      { en: "pretty", he: "יפה", sentence: "That is a very ___ dress.", hintHe: "זו שמלה יפה מאוד." },
+      { en: "ready", he: "מוכן", sentence: "Put on your shoes! Are you ___ to go?", hintHe: "תנעל/י נעליים! אתה מוכן/ה לצאת?" },
+      { en: "same", he: "אותו דבר / זהה", sentence: "We are wearing the ___ blue jacket.", hintHe: "אנחנו לובשים את אותו הג'קט הכחול." },
+      { en: "sell", he: "למכור", sentence: "They ___ fresh bread in this shop.", hintHe: "הם מוכרים לחם טרי בחנות הזאת." },
+      { en: "September", he: "ספטמבר", sentence: "The new school year begins in ___.", hintHe: "שנת הלימודים החדשה מתחילה בספטמבר." },
+      { en: "seventeen", he: "17", sentence: "Ten plus seven is ___.", hintHe: "עשר ועוד שבע זה 17." },
+      { en: "seventy", he: "70", sentence: "Thirty plus forty is ___.", hintHe: "שלושים ועוד ארבעים זה 70." },
+      { en: "sixteen", he: "16", sentence: "Eight plus eight is ___.", hintHe: "שמונה ועוד שמונה זה 16." },
+      { en: "sixty", he: "60", sentence: "There are ___ minutes in an hour.", hintHe: "יש 60 דקות בשעה." },
+      { en: "sofa", he: "ספה", sentence: "We sit on the ___ in the living room.", hintHe: "אנחנו יושבים על הספה בסלון." },
+      { en: "song", he: "שיר", sentence: "Let's sing a happy ___ together.", hintHe: "בואו נשיר שיר שמח יחד." },
+      { en: "soon", he: "בקרוב", sentence: "Dinner will be ready ___.", hintHe: "ארוחת הערב תהיה מוכנה בקרוב." },
+      { en: "special", he: "מיוחד", sentence: "Today is a ___ day because it's my birthday.", hintHe: "היום הוא יום מיוחד כי זה יום ההולדת שלי." },
+      { en: "student", he: "תלמיד/ה", sentence: "Dan is a good ___ in 4th grade.", hintHe: "דן הוא תלמיד טוב בכיתה ד'." },
+      { en: "study", he: "ללמוד", sentence: "I need to ___ for the English test.", hintHe: "אני צריך/ה ללמוד למבחן באנגלית." },
+      { en: "subject", he: "מקצוע", sentence: "My favorite ___ is English.", hintHe: "המקצוע האהוב עליי הוא אנגלית." },
+      { en: "sweet", he: "מתוק", sentence: "The baby likes ___ candy.", hintHe: "התינוק אוהב ממתקים מתוקים." },
+      { en: "teach", he: "ללמד", sentence: "My mom works at a school. She loves to ___ kids.", hintHe: "אמא שלי עובדת בבית ספר. היא אוהבת ללמד ילדים." },
+      { en: "their", he: "שלהם", sentence: "The boys are playing with ___ new ball.", hintHe: "הבנים משחקים עם הכדור החדש שלהם." },
+      { en: "then", he: "אז / אחר כך", sentence: "First I eat lunch, and ___ I play.", hintHe: "קודם אני אוכל/ת צהריים, ואחר כך אני משחק/ת." },
+      { en: "thing", he: "דבר", sentence: "What is that shiny ___ on the table?", hintHe: "מה הדבר הנוצץ הזה על השולחן?" },
+      { en: "thirteen", he: "13", sentence: "Ten plus three is ___.", hintHe: "עשר ועוד שלוש זה 13." },
+      { en: "thirty", he: "30", sentence: "April has ___ days.", hintHe: "לחודש אפריל יש 30 ימים." },
+      { en: "throw", he: "לזרוק", sentence: "Don't ___ the ball inside the house!", hintHe: "אל תזרוק/תזרקי את הכדור בתוך הבית!" },
+      { en: "toilet", he: "שירותים", sentence: "Excuse me, where is the ___?", hintHe: "סליחה, איפה השירותים?" },
+      { en: "trip", he: "טיול", sentence: "We are going on a fun class ___ tomorrow.", hintHe: "אנחנו יוצאים לטיול כיתתי כיפי מחר." },
+      { en: "twenty", he: "20", sentence: "Ten plus ten is ___.", hintHe: "עשר ועוד עשר זה 20." },
+      { en: "village", he: "כפר", sentence: "My grandparents live in a small, quiet ___.", hintHe: "סבא וסבתא שלי גרים בכפר קטן ושקט." },
+      { en: "wait", he: "לחכות", sentence: "Please ___ for me at the bus stop.", hintHe: "בבקשה תחכה/תחכי לי בתחנת האוטובוס." },
+      { en: "year", he: "שנה", sentence: "There are twelve months in a ___.", hintHe: "יש שנים עשר חודשים בשנה." }
+    ];
+
+    // Game State
+    let selectedLength = 15;
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let missedWords = [];
+    let answered = false;
+    let currentSpeechText = "";
+
+    // DOM Elements
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const summaryScreen = document.getElementById("summary-screen");
+    const totalWordsCount = document.getElementById("total-words-count");
+    const lengthButtons = document.querySelectorAll(".length-btn");
+    const startBtn = document.getElementById("start-btn");
+    const quitBtn = document.getElementById("quit-btn");
+
+    const questionCounter = document.getElementById("question-counter");
+    const taskBadge = document.getElementById("task-badge");
+    const scoreCounter = document.getElementById("score-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const instructionText = document.getElementById("instruction-text");
+    const promptText = document.getElementById("prompt-text");
+    const speakBtn = document.getElementById("speak-btn");
+    const sentenceHintArea = document.getElementById("sentence-hint-area");
+    const toggleSentenceHintBtn = document.getElementById("toggle-sentence-hint-btn");
+    const sentenceHintText = document.getElementById("sentence-hint-text");
+
+    const optionsGrid = document.getElementById("options-grid");
+    const typingArea = document.getElementById("typing-area");
+    const translationInput = document.getElementById("translation-input");
+    const typeHintBtn = document.getElementById("type-hint-btn");
+    const typeHintDisplay = document.getElementById("type-hint-display");
+    const checkTypingBtn = document.getElementById("check-typing-btn");
+    const dontKnowBtn = document.getElementById("dont-know-btn");
+
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackDetail = document.getElementById("feedback-detail");
+    const nextBtn = document.getElementById("next-btn");
+
+    const summaryEmoji = document.getElementById("summary-emoji");
+    const summarySubtitle = document.getElementById("summary-subtitle");
+    const finalScore = document.getElementById("final-score");
+    const finalPercent = document.getElementById("final-percent");
+    const missedSection = document.getElementById("missed-section");
+    const missedList = document.getElementById("missed-list");
+    const practiceMissedBtn = document.getElementById("practice-missed-btn");
+    const playAgainBtn = document.getElementById("play-again-btn");
+    const backHomeBtn = document.getElementById("back-home-btn");
+
+    // Initialize total count
+    totalWordsCount.textContent = VOCABULARY.length;
+
+    // Utility: Shuffle array
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Utility: Pick distractors from VOCABULARY
+    function getDistractors(targetWord, count = 3) {
+      const others = VOCABULARY.filter(w => w.en !== targetWord.en);
+      return shuffle(others).slice(0, count);
+    }
+
+    // Utility: Text-to-Speech (Web Speech API)
+    function speakEnglish(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 0.85;
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.warn("Speech synthesis unavailable:", err);
+      }
+    }
+
+    // Normalize English answer for forgiving comparison
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/[.,!?'"’]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    // Round length selector logic
+    lengthButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedLength = Number(btn.dataset.length);
+        lengthButtons.forEach(b => {
+          b.className = "length-btn py-3 px-4 rounded-2xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-lg transition hover:border-indigo-300";
+        });
+        btn.className = "length-btn py-3 px-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-indigo-700 font-bold text-lg transition";
+      });
+    });
+
+    // Build a balanced list of alternating tasks:
+    // mc (Multiple Choice), fill (Fill in the Blank), type (Word Translation)
+    function buildQuestions(pool, length) {
+      const selectedWords = shuffle(pool).slice(0, Math.min(length, pool.length));
+      const taskCycle = ["mc", "fill", "type"];
+      return selectedWords.map((word, idx) => {
+        const type = taskCycle[idx % taskCycle.length];
+        // For multiple choice, alternate EN->HE and HE->EN
+        const direction = idx % 2 === 0 ? "en-to-he" : "he-to-en";
+        return { word, type, direction };
+      });
+    }
+
+    // Start Game
+    function startGame(customPool = null) {
+      const pool = customPool || VOCABULARY;
+      const targetLen = customPool ? customPool.length : selectedLength;
+      questions = buildQuestions(pool, targetLen);
+      currentIndex = 0;
+      score = 0;
+      missedWords = [];
+
+      startScreen.classList.add("hidden");
+      summaryScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      renderQuestion();
+    }
+
+    // Render Current Question
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      const { word, type, direction } = q;
+
+      // Update top bar
+      questionCounter.textContent = `שאלה ${currentIndex + 1} מתוך ${questions.length}`;
+      scoreCounter.textContent = `ניקוד: ${score}`;
+      const progressPercent = (currentIndex / questions.length) * 100;
+      progressBar.style.width = `${progressPercent}%`;
+
+      // Reset UI areas
+      optionsGrid.innerHTML = "";
+      optionsGrid.classList.remove("hidden");
+      typingArea.classList.add("hidden");
+      feedbackBox.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      sentenceHintArea.classList.add("hidden");
+      sentenceHintText.classList.add("hidden");
+      toggleSentenceHintBtn.textContent = "צריך/ה עזרה? הצג תרגום של המשפט";
+      speakBtn.classList.add("hidden");
+      typeHintDisplay.textContent = "";
+      translationInput.value = "";
+      translationInput.disabled = false;
+      checkTypingBtn.disabled = false;
+      dontKnowBtn.disabled = false;
+
+      if (type === "mc") {
+        taskBadge.textContent = "שאלה אמריקאית";
+        taskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700";
+
+        const choices = shuffle([word, ...getDistractors(word, 3)]);
+
+        if (direction === "en-to-he") {
+          instructionText.textContent = "בחרו את התרגום הנכון למילה:";
+          promptText.textContent = word.en;
+          promptText.className = "en-text text-3xl sm:text-4xl font-extrabold text-slate-900 leading-snug";
+          currentSpeechText = word.en;
+          speakBtn.classList.remove("hidden");
+
+          choices.forEach(choice => {
+            const btn = createOptionButton(choice.he, choice.en === word.en, false);
+            optionsGrid.appendChild(btn);
+          });
+        } else {
+          instructionText.textContent = "איך אומרים באנגלית:";
+          promptText.textContent = word.he;
+          promptText.className = "text-3xl sm:text-4xl font-extrabold text-slate-900 leading-snug";
+          currentSpeechText = "";
+
+          choices.forEach(choice => {
+            const btn = createOptionButton(choice.en, choice.en === word.en, true);
+            optionsGrid.appendChild(btn);
+          });
+        }
+      } else if (type === "fill") {
+        taskBadge.textContent = "השלמת משפט";
+        taskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800";
+        instructionText.textContent = "השלימו את המילה החסרה במשפט:";
+
+        promptText.textContent = word.sentence;
+        promptText.className = "en-text text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed";
+        currentSpeechText = word.sentence.replace("___", word.en);
+        speakBtn.classList.remove("hidden");
+
+        // Sentence Hebrew Hint
+        sentenceHintArea.classList.remove("hidden");
+        sentenceHintText.textContent = word.hintHe;
+
+        const choices = shuffle([word, ...getDistractors(word, 3)]);
+        choices.forEach(choice => {
+          const btn = createOptionButton(choice.en, choice.en === word.en, true);
+          optionsGrid.appendChild(btn);
+        });
+      } else if (type === "type") {
+        taskBadge.textContent = "תרגום מילה";
+        taskBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+        instructionText.textContent = "כתבו את המילה הבאה באנגלית:";
+
+        promptText.textContent = word.he;
+        promptText.className = "text-3xl sm:text-4xl font-extrabold text-slate-900 leading-snug";
+        currentSpeechText = "";
+
+        optionsGrid.classList.add("hidden");
+        typingArea.classList.remove("hidden");
+
+        setTimeout(() => translationInput.focus(), 100);
+      }
+
+      // Update next button text on last question
+      nextBtn.textContent = currentIndex === questions.length - 1 ? "לסיכום התוצאות ←" : "לשאלה הבאה ←";
+    }
+
+    function createOptionButton(label, isCorrect, isEnglish) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = label;
+      btn.dataset.correct = isCorrect ? "true" : "false";
+      btn.className = `${isEnglish ? "en-text" : ""} option-btn py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800 font-bold text-lg transition active:scale-[0.98] min-h-[60px] flex items-center justify-center text-center`;
+      btn.addEventListener("click", () => handleOptionClick(btn, isCorrect));
+      return btn;
+    }
+
+    function handleOptionClick(clickedBtn, isCorrect) {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentIndex];
+      const allBtns = optionsGrid.querySelectorAll(".option-btn");
+
+      allBtns.forEach(btn => {
+        btn.disabled = true;
+        if (btn.dataset.correct === "true") {
+          btn.className = btn.className.replace("border-slate-200 bg-white", "border-emerald-500 bg-emerald-50 text-emerald-900");
+        }
+      });
+
+      if (isCorrect) {
+        score++;
+        scoreCounter.textContent = `ניקוד: ${score}`;
+        showFeedback(true, "מעולה! תשובה נכונה 🌟", `${q.word.en} = ${q.word.he}`);
+      } else {
+        clickedBtn.className = clickedBtn.className.replace("border-slate-200 bg-white", "border-rose-400 bg-rose-50 text-rose-900");
+        recordMissed(q.word);
+        showFeedback(false, "לא נורא, הנה התשובה הנכונה:", `${q.word.en} = ${q.word.he}`);
+      }
+
+      if (q.type === "fill") {
+        promptText.textContent = q.word.sentence.replace("___", q.word.en);
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    function handleTypingCheck(revealed = false) {
+      if (answered) return;
+      const userRaw = translationInput.value;
+      if (!revealed && !userRaw.trim()) {
+        translationInput.focus();
+        return;
+      }
+
+      answered = true;
+      const q = questions[currentIndex];
+      const isCorrect = !revealed && normalizeText(userRaw) === normalizeText(q.word.en);
+
+      translationInput.disabled = true;
+      checkTypingBtn.disabled = true;
+      dontKnowBtn.disabled = true;
+      currentSpeechText = q.word.en;
+      speakBtn.classList.remove("hidden");
+
+      if (isCorrect) {
+        score++;
+        scoreCounter.textContent = `ניקוד: ${score}`;
+        translationInput.classList.remove("border-slate-200");
+        translationInput.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-900");
+        showFeedback(true, "כל הכבוד! כתיב מדויק 🌟", `${q.word.en} = ${q.word.he}`);
+      } else {
+        translationInput.classList.remove("border-slate-200");
+        translationInput.classList.add("border-rose-400", "bg-rose-50", "text-rose-900");
+        recordMissed(q.word);
+        const msgTitle = revealed ? "התשובה הנכונה היא:" : "כמעט! הנה הכתיב הנכון:";
+        showFeedback(false, msgTitle, `${q.word.en} = ${q.word.he}`);
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    function recordMissed(word) {
+      if (!missedWords.some(w => w.en === word.en)) {
+        missedWords.push(word);
+      }
+    }
+
+    function showFeedback(isSuccess, title, detail) {
+      feedbackBox.classList.remove("hidden");
+      if (isSuccess) {
+        feedbackBox.className = "mt-6 p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 text-emerald-900 text-center animate-fade-in";
+      } else {
+        feedbackBox.className = "mt-6 p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 text-rose-900 text-center animate-fade-in";
+      }
+      feedbackTitle.textContent = title;
+      feedbackDetail.innerHTML = `<span class="en-text font-bold">${detail}</span>`;
+    }
+
+    // Show Summary Screen
+    function showSummary() {
+      progressBar.style.width = "100%";
+      gameScreen.classList.add("hidden");
+      summaryScreen.classList.remove("hidden");
+
+      const total = questions.length;
+      const percent = Math.round((score / total) * 100);
+      finalScore.textContent = `${score} / ${total}`;
+      finalPercent.textContent = `${percent}% הצלחה`;
+
+      if (percent === 100) {
+        summaryEmoji.textContent = "🏆";
+        summarySubtitle.textContent = "מושלם! עניתם נכון על כל השאלות בסבב.";
+      } else if (percent >= 75) {
+        summaryEmoji.textContent = "🎉";
+        summarySubtitle.textContent = "עבודה נהדרת! אתם שולטים היטב באוצר המילים.";
+      } else if (percent >= 50) {
+        summaryEmoji.textContent = "👍";
+        summarySubtitle.textContent = "התקדמות מצוינת! עוד תרגול קצר ותשלטו בהכל.";
+      } else {
+        summaryEmoji.textContent = "💪";
+        summarySubtitle.textContent = "התחלה טובה! בואו נחזור על המילים וננסה שוב.";
+      }
+
+      if (missedWords.length > 0) {
+        missedSection.classList.remove("hidden");
+        practiceMissedBtn.classList.remove("hidden");
+        missedList.innerHTML = "";
+        missedWords.forEach(w => {
+          const item = document.createElement("div");
+          item.className = "flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3";
+          item.innerHTML = `
+            <span class="font-semibold text-slate-700">${w.he}</span>
+            <span class="en-text font-bold text-indigo-700">${w.en}</span>
+          `;
+          missedList.appendChild(item);
+        });
+      } else {
+        missedSection.classList.add("hidden");
+        practiceMissedBtn.classList.add("hidden");
+      }
+    }
+
+    // Event Listeners
+    startBtn.addEventListener("click", () => startGame());
+    quitBtn.addEventListener("click", () => {
+      gameScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+
+    speakBtn.addEventListener("click", () => {
+      if (currentSpeechText) speakEnglish(currentSpeechText);
+    });
+
+    toggleSentenceHintBtn.addEventListener("click", () => {
+      const isHidden = sentenceHintText.classList.contains("hidden");
+      sentenceHintText.classList.toggle("hidden");
+      toggleSentenceHintBtn.textContent = isHidden ? "הסתר תרגום" : "צריך/ה עזרה? הצג תרגום של המשפט";
+    });
+
+    typeHintBtn.addEventListener("click", () => {
+      const wordEn = questions[currentIndex].word.en;
+      const firstChar = wordEn.charAt(0);
+      typeHintDisplay.textContent = `${firstChar}${" _".repeat(Math.max(0, wordEn.length - 1))} (${wordEn.length} תווים)`;
+      translationInput.focus();
+    });
+
+    checkTypingBtn.addEventListener("click", () => handleTypingCheck(false));
+    dontKnowBtn.addEventListener("click", () => handleTypingCheck(true));
+
+    translationInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (!answered) handleTypingCheck(false);
+        else nextBtn.click();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    practiceMissedBtn.addEventListener("click", () => startGame([...missedWords]));
+    playAgainBtn.addEventListener("click", () => startGame());
+    backHomeBtn.addEventListener("click", () => {
+      summaryScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
